@@ -1,0 +1,139 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// --- MODELO USER (Reclutador/Admin) ---
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  telefono     String?
+  cvUrl        String? // Opcional, por si el usuario también quiere guardar su CV
+  role         Role     @default(USER)
+  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relaciones
+  tokens       RefreshToken[]
+  vacantes     Vacante[]      // Las vacantes que este usuario creó
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+// --- MODELO VACANTE ---
+model Vacante {
+  id          String        @id @default(cuid())
+  titulo      String
+  descripcion String?
+  prioridad   Prioridad     @default(MEDIA)
+  fechaLimite DateTime?
+  estado      EstadoVacante @default(ABIERTA) // Nuevo campo para controlar el flujo
+
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  // Relaciones
+  userId      String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  postulaciones Postulacion[] // Lista de gente que aplicó a esta vacante
+
+  @@index([userId])
+}
+
+enum EstadoVacante {
+  ABIERTA
+  PAUSADA
+  CERRADA
+}
+
+// --- MODELO POSTULANTE (La persona externa) ---
+model Postulante {
+  id        String   @id @default(cuid())
+  nombre    String
+  email     String   @unique
+  telefono  String?
+  cvUrl     String?  // Link al PDF del curriculum (S3, Cloudinary, etc.)
+  linkedin  String?  // Link al perfil profesional
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relaciones
+  postulaciones Postulacion[]
+}
+
+// --- MODELO POSTULACION (El vínculo: Candidato <-> Vacante) ---
+// Este es el corazón del tablero Kanban
+model Postulacion {
+  id        String            @id @default(cuid())
+  fecha     DateTime          @default(now())
+  estado    EstadoPostulacion @default(NUEVO) // En qué columna del Kanban está
+  
+  // Relaciones
+  vacanteId String
+  vacante   Vacante     @relation(fields: [vacanteId], references: [id], onDelete: Cascade)
+  
+  postulanteId String
+  postulante   Postulante @relation(fields: [postulanteId], references: [id], onDelete: Cascade)
+  
+  entrevistas Entrevista[]
+
+  @@unique([vacanteId, postulanteId]) // Un postulante solo puede postular 1 vez a la misma vacante
+  @@index([vacanteId])
+}
+
+enum EstadoPostulacion {
+  NUEVO       // Recién llegado
+  REVISION    // Leyendo CV
+  ENTREVISTA  // Agendado
+  PRUEBA      // Prueba técnica
+  OFERTA      // Se le hizo oferta
+  CONTRATADO  // ¡Éxito!
+  DESCARTADO  // No quedó
+}
+
+// --- MODELO ENTREVISTA ---
+model Entrevista {
+  id          String   @id @default(cuid())
+  fecha       DateTime // Cuándo es la reunión
+  linkReunion String?  // URL de Zoom/Meet
+  notas       String?  // Feedback del reclutador
+  realizada   Boolean  @default(false)
+
+  createdAt   DateTime @default(now())
+
+  // Relaciones
+  postulacionId String
+  postulacion   Postulacion @relation(fields: [postulacionId], references: [id], onDelete: Cascade)
+}
+
+// --- MODELO REFRESH TOKEN (Seguridad) ---
+model RefreshToken {
+  id                String   @id @default(cuid())
+  tokenHash         String
+  expiresAt         DateTime
+  revoked           Boolean  @default(false)
+  replacedByTokenId String?
+  
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+enum Prioridad {
+  BAJA
+  MEDIA
+  ALTA
+}

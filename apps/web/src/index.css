@@ -1,0 +1,102 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  font-family: 'Inter', sans-serif;
+  line-height: 1.5;
+  color-scheme: dark;
+
+  /* Paleta Neutral Premium (Estilo Notion/Apple Dark) */
+  --bg-main: #0a0a0a;       /* Fondo principal (Casi negro absoluto) */
+  --bg-secondary: #171717;  /* Fondo de sidebar/cards (Gris muy oscuro) */
+  --bg-element: #262626;    /* Fondo de inputs/items (Gris medio) */
+  --border: #404040;        /* Bordes sutiles */
+  
+  --primary: #ededed;       /* Blanco suave para texto principal */
+  --secondary: #a1a1aa;     /* Gris para texto secundario */
+  
+  --accent: #3b82f6;        /* Azul eléctrico solo para acciones principales */
+  --danger: #ef4444;
+  
+  --radius: 8px;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-main);
+  color: var(--primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Animaciones */
+@keyframes fade-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.animate-enter { animation: fade-in 0.3s ease-out forwards; }
+
+/* Componentes */
+.card {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+  border-color: #525252;
+  box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+}
+
+.input-field {
+  background: var(--bg-main);
+  border: 1px solid var(--border);
+  color: white;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  width: 100%;
+  font-size: 14px;
+  transition: border-color 0.2s;
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* Botones */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid transparent;
+  gap: 8px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: white;
+}
+.btn-primary:hover { filter: brightness(1.1); }
+
+.btn-secondary {
+  background: var(--bg-element);
+  color: white;
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { background: #404040; }
+
+.btn-danger {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--danger);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+.btn-danger:hover { background: rgba(239, 68, 68, 0.2); }
+
+/* Scrollbar invisible pero funcional */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #404040; border-radius: 3px; }
